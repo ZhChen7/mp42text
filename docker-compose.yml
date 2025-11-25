@@ -1,0 +1,20 @@
+version: '3.8'
+
+services:
+  cctv-extractor:
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      TEMP_DIR: /app/temp
+      MAX_FILE_SIZE: 5368709120
+      FFMPEG_PATH: ffmpeg
+      FFPROBE_PATH: ffprobe
+      DOWNLOAD_TIMEOUT: 600000
+      EXTRACTION_TIMEOUT: 600000
+    volumes:
+      - ./temp:/app/temp
+      - ./frontend:/app/frontend
+    restart: unless-stopped

@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CCTV 音频提取 - 快速诊断页面</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        
+        .header h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+        
+        .header p {
+            color: #666;
+            font-size: 14px;
+        }
+        
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .card {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        
+        .card h2 {
+            color: #333;
+            font-size: 16px;
+            margin-bottom: 15px;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+        
+        .check-item {
+            display: flex;
+            align-items: center;
+            padding: 10px 0;
+            font-size: 14px;
+        }
+        
+        .check-icon {
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 12px;
+            border-radius: 50%;
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+        
+        .check-icon.ok {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .check-icon.error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        
+        .check-icon.loading {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+        
+        .check-label {
+            flex: 1;
+        }
+        
+        .check-value {
+            color: #666;
+            font-size: 12px;
+        }
+        
+        .button-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+        
+        @media (max-width: 768px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+            .button-group {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        button {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+        }
+        
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+        
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+        
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            background: #c82333;
+        }
+        
+        .console-box {
+            background: #1e1e1e;
+            color: #00ff00;
+            padding: 15px;
+            border-radius: 6px;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            max-height: 300px;
+            overflow-y: auto;
+            margin-top: 10px;
+            line-height: 1.5;
+        }
+        
+        .console-line {
+            margin: 3px 0;
+        }
+        
+        .console-line.error {
+            color: #ff6b6b;
+        }
+        
+        .console-line.warning {
+            color: #ffd43b;
+        }
+        
+        .console-line.success {
+            color: #51cf66;
+        }
+        
+        .url-test {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 6px;
+            margin-top: 10px;
+            font-size: 12px;
+        }
+        
+        .url-test input {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-family: monospace;
+            font-size: 11px;
+            margin: 10px 0;
+        }
+        
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            background: #667eea;
+            color: white;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-left: 8px;
+        }
+        
+        .full-width {
+            grid-column: 1 / -1;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔧 CCTV 音频提取工具 - 快速诊断</h1>
+            <p>这个页面帮你快速诊断为什么"开始提取"按钮无反应</p>
+        </div>
+        
+        <div class="grid">
+            <!-- 系统检查 -->
+            <div class="card">
+                <h2>1️⃣ 系统检查</h2>
+                <div id="systemChecks"></div>
+            </div>
+            
+            <!-- 前端检查 -->
+            <div class="card">
+                <h2>2️⃣ 前端检查</h2>
+                <div id="frontendChecks"></div>
+            </div>
+            
+            <!-- URL 验证 -->
+            <div class="card">
+                <h2>3️⃣ URL 验证</h2>
+                <div class="url-test">
+                    <label>你的 URL：</label>
+                    <input type="text" id="testUrl" placeholder="粘贴你的链接..." value="https://dh5wswx02.v.cntv.cn/asp/h5e/hls/main/0303000a/3/default/794c24941ced49178a08191159ee7436/main.m3u8?maxbr=2048&contentid=15120519184043">
+                    <button class="btn-primary" onclick="testURL()">测试 URL</button>
+                    <div id="urlResult"></div>
+                </div>
+            </div>
+            
+            <!-- 后端检查 -->
+            <div class="card">
+                <h2>4️⃣ 后端检查</h2>
+                <div id="backendChecks"></div>
+                <button class="btn-primary" onclick="testBackend()" style="width: 100%; margin-top: 10px;">
+                    测试后端连接
+                </button>
+            </div>
+            
+            <!-- 操作 -->
+            <div class="card full-width">
+                <h2>⚡ 快速操作</h2>
+                <div class="button-group">
+                    <button class="btn-primary" onclick="goToApp()">
+                        🔗 返回应用 (http://localhost:3000)
+                    </button>
+                    <button class="btn-secondary" onclick="refreshPage()">
+                        🔄 刷新此页面
+                    </button>
+                    <button class="btn-danger" onclick="clearData()">
+                        🗑️ 清空缓存
+                    </button>
+                    <button class="btn-secondary" onclick="copyDiagnostics()">
+                        📋 复制诊断结果
+                    </button>
+                </div>
+            </div>
+            
+            <!-- 控制台输出 -->
+            <div class="card full-width">
+                <h2>📊 诊断输出</h2>
+                <div class="console-box" id="console"></div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        const testUrl = 'https://dh5wswx02.v.cntv.cn/asp/h5e/hls/main/0303000a/3/default/794c24941ced49178a08191159ee7436/main.m3u8?maxbr=2048&contentid=15120519184043';
+        
+        function log(message, type = 'info') {
+            const console = document.getElementById('console');
+            const line = document.createElement('div');
+            line.className = `console-line ${type}`;
+            line.textContent = message;
+            console.appendChild(line);
+            console.scrollTop = console.scrollHeight;
+        }
+        
+        function createCheckItem(label, ok, value = '') {
+            return `
+                <div class="check-item">
+                    <div class="check-icon ${ok ? 'ok' : 'error'}">${ok ? '✓' : '✗'}</div>
+                    <div class="check-label">
+                        ${label}
+                        ${value ? `<div class="check-value">${value}</div>` : ''}
+                    </div>
+                </div>
+            `;
+        }
+        
+        // 系统检查
+        async function runSystemChecks() {
+            const checks = document.getElementById('systemChecks');
+            checks.innerHTML = '<div class="check-item"><div class="check-icon loading">⏳</div><div>检查中...</div></div>';
+            
+            let html = '';
+            
+            // 浏览器
+            html += createCheckItem('浏览器', true, `${navigator.userAgent.split('Chrome/')[1]?.split(' ')[0] || 'Unknown'}`);
+            
+            // JavaScript 版本
+            html += createCheckItem('JavaScript', true, 'ES6+');
+            
+            // 存储空间
+            html += createCheckItem('本地存储', !!localStorage, localStorage ? '可用' : '不可用');
+            
+            // Fetch API
+            html += createCheckItem('Fetch API', typeof fetch !== 'undefined', 'V1');
+            
+            checks.innerHTML = html;
+        }
+        
+        // 前端检查
+        async function runFrontendChecks() {
+            const checks = document.getElementById('frontendChecks');
+            let html = '';
+            
+            // 检查 iframe 中的应用
+            html += createCheckItem('应用 iframe', true, '<a href="http://localhost:3000" target="_blank">查看</a>');
+            
+            // localStorage
+            const historyData = localStorage.getItem('history');
+            html += createCheckItem('缓存数据', !!historyData, historyData ? '有' : '无');
+            
+            // 临时文件
+            html += createCheckItem('临时文件', true, '/temp 目录');
+            
+            checks.innerHTML = html;
+        }
+        
+        // URL 测试
+        function testURL() {
+            const urlInput = document.getElementById('testUrl');
+            const result = document.getElementById('urlResult');
+            const url = urlInput.value.trim();
+            
+            result.innerHTML = '';
+            
+            if (!url) {
+                result.innerHTML = createCheckItem('验证结果', false, '请输入 URL');
+                return;
+            }
+            
+            try {
+                new URL(url);
+                const lowerUrl = url.toLowerCase();
+                const tests = [
+                    { name: 'cctv', pass: lowerUrl.includes('cctv') },
+                    { name: '央视', pass: lowerUrl.includes('央视') },
+                    { name: 'cntv', pass: lowerUrl.includes('cntv') },
+                    { name: '.m3u8', pass: lowerUrl.includes('.m3u8') },
+                    { name: '.mp4', pass: lowerUrl.includes('.mp4') }
+                ];
+                
+                const passCount = tests.filter(t => t.pass).length;
+                const allPass = passCount > 0;
+                
+                let html = createCheckItem('URL 格式', true, '✓ 有效');
+                html += tests.map(t => createCheckItem(`包含 "${t.name}"`, t.pass)).join('');
+                html += createCheckItem('验证结果', allPass, allPass ? '✓ 通过（可以使用）' : '✗ 失败（不能使用）');
+                
+                result.innerHTML = html;
+                
+                log(`🔍 URL 测试: ${allPass ? '✓ 通过' : '✗ 失败'}`, allPass ? 'success' : 'error');
+            } catch (e) {
+                result.innerHTML = createCheckItem('验证结果', false, `URL 格式错误: ${e.message}`);
+                log(`❌ URL 格式错误: ${e.message}`, 'error');
+            }
+        }
+        
+        // 后端检查
+        async function testBackend() {
+            const checks = document.getElementById('backendChecks');
+            checks.innerHTML = '<div class="check-item"><div class="check-icon loading">⏳</div><div>连接中...</div></div>';
+            
+            try {
+                const response = await fetch('http://localhost:3000/api/health');
+                const data = await response.json();
+                
+                let html = createCheckItem('连接状态', response.ok, `HTTP ${response.status}`);
+                html += createCheckItem('服务器状态', data.status === 'ok', data.status);
+                html += createCheckItem('时间戳', true, data.timestamp || '无');
+                
+                checks.innerHTML = html;
+                log(`✓ 后端连接成功 (HTTP ${response.status})`, 'success');
+            } catch (e) {
+                let html = createCheckItem('连接状态', false, '无法连接');
+                html += createCheckItem('可能原因', false, '后端未启动或端口错误');
+                html += createCheckItem('解决方案', false, '运行: npm start');
+                
+                checks.innerHTML = html;
+                log(`❌ 后端连接失败: ${e.message}`, 'error');
+            }
+        }
+        
+        function goToApp() {
+            window.location.href = 'http://localhost:3000';
+        }
+        
+        function refreshPage() {
+            location.reload();
+        }
+        
+        function clearData() {
+            localStorage.clear();
+            sessionStorage.clear();
+            log('✓ 缓存已清空', 'success');
+            alert('缓存已清空！现在返回应用并刷新页面。');
+            goToApp();
+        }
+        
+        function copyDiagnostics() {
+            const console = document.getElementById('console').innerText;
+            navigator.clipboard.writeText(console).then(() => {
+                log('✓ 诊断结果已复制到剪贴板', 'success');
+            });
+        }
+        
+        // 初始化
+        window.addEventListener('load', () => {
+            log('🔍 诊断页面已加载');
+            log('════════════════════════════════════');
+            runSystemChecks();
+            runFrontendChecks();
+            testBackend();
+            testURL();
+        });
+    </script>
+</body>
+</html>

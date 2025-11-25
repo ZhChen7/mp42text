@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CCTV 央视频音频提取工具</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- PDF导出库 -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <!-- 图片导出库 -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+</head>
+<body>
+    <!-- 历史记录遮罩 -->
+    <div id="historyOverlay" class="history-overlay hidden"></div>
+
+    <!-- 历史记录侧边栏 -->
+    <div id="historyPanel" class="history-panel hidden">
+        <div class="history-header">
+            <h2>📜 历史记录</h2>
+            <button id="closeHistoryBtn" class="close-btn">✕</button>
+        </div>
+        <div class="history-toolbar">
+            <button id="clearHistoryBtn" class="btn btn-small btn-danger">🗑️ 清空</button>
+        </div>
+        <div id="historyList" class="history-list"></div>
+    </div>
+
+    <div class="container">
+        <!-- 导航栏 -->
+        <nav class="navbar">
+            <div class="navbar-content">
+                <div class="logo">
+                    <svg class="logo-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M9 19V5m6 14V5M4 12h16"></path>
+                    </svg>
+                    <span>CCTV 音频提取</span>
+                </div>
+                <button id="historyBtn" class="navbar-btn" title="查看历史记录">
+                    📜 历史
+                    <span id="historyCount" class="badge"></span>
+                </button>
+            </div>
+        </nav>
+
+        <!-- 主内容区域 -->
+        <main class="main-content">
+            <!-- 左侧信息区 -->
+            <aside class="info-section">
+                <div class="info-card">
+                    <h3>如何使用？</h3>
+                    <ol class="steps">
+                        <li>
+                            <span class="step-num">1</span>
+                            <div>
+                                <strong>复制链接</strong>
+                                <p>从 CCTV 央视频获取视频链接</p>
+                            </div>
+                        </li>
+                        <li>
+                            <span class="step-num">2</span>
+                            <div>
+                                <strong>粘贴链接</strong>
+                                <p>将链接粘贴到下方输入框</p>
+                            </div>
+                        </li>
+                        <li>
+                            <span class="step-num">3</span>
+                            <div>
+                                <strong>选择格式</strong>
+                                <p>选择要保存的音频格式</p>
+                            </div>
+                        </li>
+                        <li>
+                            <span class="step-num">4</span>
+                            <div>
+                                <strong>点击提取</strong>
+                                <p>等待自动下载即可</p>
+                            </div>
+                        </li>
+                    </ol>
+                </div>
+
+                <div class="info-card">
+                    <h3>支持的格式</h3>
+                    <div class="format-list">
+                        <div class="format-item">
+                            <span class="format-name">MP3</span>
+                            <span class="format-desc">128k - 高兼容性</span>
+                        </div>
+                        <div class="format-item">
+                            <span class="format-name">WAV</span>
+                            <span class="format-desc">无损 - 最高质量</span>
+                        </div>
+                        <div class="format-item">
+                            <span class="format-name">AAC</span>
+                            <span class="format-desc">高质量 - 小文件</span>
+                        </div>
+                        <div class="format-item">
+                            <span class="format-name">M4A</span>
+                            <span class="format-desc">苹果设备友好</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="info-card disclaimer">
+                    <h4>服务条款</h4>
+                    <p>使用本工具表示您同意仅将提取的音频用于个人学习和非商业用途。请遵守相关法律法规和版权要求。</p>
+                </div>
+            </aside>
+
+            <!-- 右侧工具区 -->
+            <section class="tool-section">
+                <div class="extractor-card">
+                    <h2>快速提取 CCTV 央视频音频</h2>
+                    <p class="subtitle">快速、稳定、免费</p>
+
+                    <!-- URL 输入 -->
+                    <div class="form-group">
+                        <label for="urlInput">视频链接</label>
+                        <div class="input-wrapper">
+                            <input 
+                                type="text" 
+                                id="urlInput" 
+                                class="url-input"
+                                placeholder="请粘贴 CCTV 央视频链接..."
+                                autocomplete="off"
+                            >
+                            <button class="btn-paste" id="pasteBtn" title="粘贴剪贴板">
+                                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path>
+                                    <rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 模式选择 -->
+                    <div class="form-group">
+                        <label for="modeSelect">输出模式</label>
+                        <select id="modeSelect" class="format-select">
+                            <option value="audio">📁 提取音频 (MP3/WAV/AAC/M4A)</option>
+                            <option value="text" selected>📄 转录为文本 (需要 Whisper)</option>
+                        </select>
+                    </div>
+
+                    <!-- 格式选择（音频模式） -->
+                    <div class="form-group" id="audioFormatGroup">
+                        <label for="formatSelect">音频格式</label>
+                        <select id="formatSelect" class="format-select">
+                            <option value="mp3" selected>MP3 (128k)</option>
+                            <option value="wav">WAV (无损)</option>
+                            <option value="aac">AAC (128k)</option>
+                            <option value="m4a">M4A (128k)</option>
+                        </select>
+                    </div>
+
+                    <!-- Whisper 状态提示（文本模式） -->
+                    <div class="form-group hidden" id="whisperStatusGroup">
+                        <div id="whisperStatus" class="whisper-status"></div>
+                        <label for="modelSelect" style="margin-top: 12px;">Whisper 模型</label>
+                        <select id="modelSelect" class="format-select">
+                            <option value="tiny" selected>⚡ Tiny (最快，80M)</option>
+                            <option value="base">Base (平衡，140M)</option>
+                            <option value="small">Small (较好，466M)</option>
+                            <option value="medium">Medium (高精度，1.5GB)</option>
+                        </select>
+                    </div>
+
+                    <!-- 错误提示 -->
+                    <div id="errorMessage" class="error-message hidden"></div>
+
+                    <!-- 成功提示 -->
+                    <div id="successMessage" class="success-message hidden"></div>
+
+                    <!-- 进度条 -->
+                    <div id="progressContainer" class="progress-section hidden">
+                        <div class="progress-status">
+                            <span id="progressStatus" class="status-text">准备中...</span>
+                            <span id="progressPercent" class="percent-text">0%</span>
+                        </div>
+                        <div class="progress-bar-wrapper">
+                            <div id="progressBar" class="progress-bar">
+                                <div id="progressFill" class="progress-fill" style="width: 0%"></div>
+                            </div>
+                        </div>
+                        <div class="progress-detail">
+                            <span id="progressDetail" class="detail-text">等待开始...</span>
+                        </div>
+                    </div>
+
+                    <!-- 总结展示区域 -->
+                    <div id="summaryContainer" class="summary-section hidden">
+                        <div class="summary-header">
+                            <h3>✨ AI 智能总结</h3>
+                            <button id="collapseSummaryBtn" class="collapse-btn" title="折叠总结">↑</button>
+                        </div>
+                        <div class="summary-content">
+                            <!-- 精简总结 -->
+                            <div class="summary-item summary-overview">
+                                <div class="summary-item-title">📝 内容概览</div>
+                                <div id="summaryText" class="summary-text"></div>
+                            </div>
+
+                            <!-- 核心论点 -->
+                            <div class="summary-item summary-arguments">
+                                <div class="summary-item-title">🎯 核心论点</div>
+                                <ul id="coreArgumentsList" class="summary-list"></ul>
+                            </div>
+
+                            <!-- 对策建议 -->
+                            <div class="summary-item summary-solutions">
+                                <div class="summary-item-title">💡 对策建议</div>
+                                <ul id="solutionsList" class="summary-list"></ul>
+                            </div>
+
+                            <!-- 关键点 -->
+                            <div class="summary-item summary-keypoints">
+                                <div class="summary-item-title">🔑 关键点</div>
+                                <div id="keyPointsList" class="keypoints-grid"></div>
+                            </div>
+                        </div>
+                        <div class="summary-export-settings">
+                            <div class="form-group">
+                                <label for="customTitleInput">自定义标题 (可选)</label>
+                                <input 
+                                    type="text" 
+                                    id="customTitleInput" 
+                                    class="url-input"
+                                    placeholder="例如：城市更新项目总结、会议纪要等..."
+                                    value=""
+                                >
+                            </div>
+                        </div>
+                        <div class="summary-footer">
+                            <button id="regenerateSummaryBtn" class="btn btn-small" title="重新生成总结">
+                                <span>🔄 重新总结</span>
+                            </button>
+                            <button id="copySummaryBtn" class="btn btn-small" title="复制总结">
+                                <span>📋 复制总结</span>
+                            </button>
+                            <button id="snapshotSummaryBtn" class="btn btn-small" title="导出为图片">
+                                <span>📸 导出图片</span>
+                            </button>
+                            <button id="exportPdfBtn" class="btn btn-small" title="导出PDF">
+                                <span>📄 导出PDF</span>
+                            </button>                            <button id="shareSummaryBtn" class="btn btn-small" title="分享到微信">
+                                <span>🔗 分享微信</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 文本展示区域 -->
+                    <div id="textResultContainer" class="text-result-section hidden">
+                        <div class="text-result-header">
+                            <h3>📄 转录结果</h3>
+                            <div class="text-result-toolbar">
+                                <input 
+                                    type="text" 
+                                    id="searchInput" 
+                                    class="search-input" 
+                                    placeholder="搜索文本..."
+                                >
+                                <button id="copyBtn" class="btn btn-small" title="复制所有文本">
+                                    <span>📋 复制</span>
+                                </button>
+                                <button id="downloadTxtBtn" class="btn btn-small" title="下载 TXT">
+                                    <span>⬇️ 下载</span>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="text-result-content">
+                            <div id="textContent" class="text-content"></div>
+                        </div>
+                        <div class="text-result-footer">
+                            <span id="charCount" class="char-count">字数: 0</span>
+                            <span id="searchCount" class="search-count hidden">搜索结果: 0</span>
+                        </div>
+                    </div>
+
+                    <!-- 按钮 -->
+                    <div class="button-group">
+                        <button id="extractBtn" class="btn btn-primary btn-large">
+                            <span class="btn-icon">⬇️</span>
+                            <span>开始提取</span>
+                        </button>
+                    </div>
+
+                    <!-- 底部信息 -->
+                    <div class="footer-info">
+                        <p>💡 提取可能需要 1-5 分钟，请耐心等待</p>
+                        <p>📝 完成后会自动下载到您的浏览器默认下载文件夹</p>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

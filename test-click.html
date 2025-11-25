@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>测试按钮点击</title>
+    <script>
+        window.onload = function() {
+            console.log('页面加载完成');
+            const btn = document.getElementById('testBtn');
+            console.log('按钮元素:', btn);
+            if (btn) {
+                btn.addEventListener('click', function() {
+                    console.log('按钮被点击了！');
+                    alert('按钮点击成功！');
+                });
+                console.log('事件监听器已绑定');
+            } else {
+                console.error('找不到按钮元素！');
+            }
+        };
+    </script>
+</head>
+<body>
+    <button id="testBtn">点击测试</button>
+    <script>
+        console.log('脚本已加载');
+    </script>
+</body>
+</html>
